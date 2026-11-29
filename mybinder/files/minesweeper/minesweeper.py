@@ -33,6 +33,7 @@ import herorat
 import kubernetes.client
 import kubernetes.config
 import psutil
+import redis
 from herorat import inspect_pod, inspect_process
 from kubernetes.stream import stream
 
@@ -88,6 +89,22 @@ def get_kube():
     if not hasattr(local, "kube"):
         local.kube = kubernetes.client.CoreV1Api()
     return local.kube
+
+
+def get_redis():
+    """Get thread-local redis client"""
+    if not hasattr(local, "redis"):
+        valkey_url = os.getenv("VALKEY_URL")
+        if not valkey_url:
+            raise ValueError("VALKEY_URL must be set")
+        local.redis = redis.from_url(
+            valkey_url,
+            socket_connect_timeout=1,
+            socket_timeout=1,
+            decode_responses=True,
+        )
+
+    return local.redis
 
 
 class Proc(dict):
@@ -311,6 +328,31 @@ async def report_pod(pod):
     )
 
 
+def is_banned(target: str) -> int:
+    client = get_redis()
+    try:
+        return client.fcall_ro("is_banned", 1, "{" + target + "}:banned")
+    # except redis.RedisError as e:
+    except (redis.ConnectionError, redis.TimeoutError) as e:
+        print(f"Redis is_banned failed for {target}: {e}")
+        return 0
+
+
+def update_ban_counter(target: str) -> None:
+    client = get_redis()
+    reporter = "minesweeper"
+    try:
+        return client.fcall(
+            "report_abuse",
+            2,
+            "{" + target + "}:" + reporter,
+            "{" + target + "}:banned",
+        )
+    # except redis.RedisError as e:
+    except (redis.ConnectionError, redis.TimeoutError) as e:
+        print(f"Redis report_abuse failed for {target}: {e}\n", end="")
+
+
 def terminate_pod(pod):
     """Call in a thread to terminate a pod"""
     namespace = pod["metadata"]["namespace"]
@@ -337,6 +379,9 @@ def terminate_pod(pod):
     print(json.dumps(message))
     kube = get_kube()
     kube.delete_namespaced_pod(name=name, namespace=namespace)
+    if message["env"].get("BINDER_CLIENT_IP"):
+        update_ban_counter(f"ip-{message['env'].get('BINDER_CLIENT_IP')}")
+    update_ban_counter(f"pod-{name}")
 
 
 async def node_report(pods=None, userid=1000):
@@ -354,6 +399,9 @@ async def node_report(pods=None, userid=1000):
         pod["minesweeper"]["procs"] = [
             inspect_process(p) for p in pod["minesweeper"]["procs"]
         ]
+        if is_banned(f"pod-{pod['metadata']['name']}"):
+            pod["minesweeper"]["should_terminate"] = True
+
     print(f"Total user pods for {hostname}: {len(pods)}\n", end="")
     print(f"Total user processes for {hostname}: {len(user_procs)}\n", end="")
     suspicious_pods = [pod for pod in pods.values() if inspect_pod(pod)["suspicious"]]
