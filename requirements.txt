@@ -30,7 +30,7 @@ chartpress==2.4.0
     # via -r requirements.in
 docker==7.2.0
     # via chartpress
-durationpy==0.11
+durationpy==0.12
     # via kubernetes
 exceptiongroup==1.3.2
     # via pytest
