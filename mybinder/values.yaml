@@ -565,6 +565,7 @@ traefik:
         trustedIPs:
           # trust federation-redirect prod cluster egress ip
           - 35.253.65.222
+          - 35.222.32.14
       transport:
         respondingTimeouts:
           # Increase for websockets (default is 60s)
