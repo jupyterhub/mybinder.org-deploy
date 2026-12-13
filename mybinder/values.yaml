@@ -564,8 +564,10 @@ traefik:
       forwardedHeaders:
         trustedIPs:
           # trust federation-redirect prod cluster egress ip
+          # kubectl run busybox -i --tty --image=alpine/curl --restart=Never --rm -- curl https://checkip.amazonaws.com
           - 35.253.65.222
           - 35.222.32.14
+          - 136.114.122.40
       transport:
         respondingTimeouts:
           # Increase for websockets (default is 60s)
