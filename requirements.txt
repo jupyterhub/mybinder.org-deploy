@@ -44,7 +44,7 @@ iniconfig==2.3.1
     # via pytest
 kubernetes==37.0.3
     # via -r requirements.in
-multidict==7.1.0
+multidict==7.2.1
     # via
     #   aiohttp
     #   yarl
