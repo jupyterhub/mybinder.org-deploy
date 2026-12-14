@@ -1,0 +1,44 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ .Values.valkey.fullnameOverride }}-load-functions
+  labels:
+    app: binder
+    component: valkey
+    release: {{ .Release.Name }}
+    heritage: {{ .Release.Service }}
+  annotations:
+    "helm.sh/hook": post-install,post-upgrade
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
+spec:
+  backoffLimit: 3
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: load-functions
+          image: docker.io/valkey/valkey:9-alpine
+          env:
+            - name: VALKEY_URL
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.valkey.fullnameOverride }}-connection
+                  key: default-url
+          command:
+            - sh
+            - -ceu
+            - |
+              until valkey-cli -u "$VALKEY_URL" ping | grep -q PONG; do
+                echo "Waiting for Valkey primary..."
+                sleep 2
+              done
+              valkey-cli -u "$VALKEY_URL" -x FUNCTION LOAD REPLACE < /scripts/abuse_counter.lua
+              echo "Loaded abuse_counter library successfully."
+          volumeMounts:
+            - name: scripts
+              mountPath: /scripts
+              readOnly: true
+      volumes:
+        - name: scripts
+          configMap:
+            name: valkey-functions

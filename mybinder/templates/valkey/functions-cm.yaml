@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Values.valkey.fullnameOverride }}-functions
+  labels:
+    app: binder
+    component: valkey
+    release: {{ .Release.Name }}
+    heritage: {{ .Release.Service }}
+data:
+  abuse_counter.lua: |
+{{ .Files.Get "scripts/abuse_counter.lua" | indent 4 }}

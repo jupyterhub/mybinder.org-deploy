@@ -85,6 +85,9 @@ binderhub:
       userScheduler:
         nodeSelector: *coreNodeSelector
 
+valkey:
+  enabled: false
+
 grafana:
   nodeSelector: *coreNodeSelector
   ingress:
