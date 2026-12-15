@@ -1,5 +1,7 @@
 # https://docs.k3s.io/advanced#coredns-custom-configuration-imports
 # Enable query logging
+# By default coredns searches recursively under .cluster.local before making an
+# external lookup so only log successful responses
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -7,4 +9,6 @@ metadata:
   namespace: kube-system
 data:
   log.override: |
-    log
+    log . {
+      class success
+    }
