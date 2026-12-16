@@ -21,6 +21,8 @@ binderhub:
     GOOGLE_APPLICATION_CREDENTIALS: /secrets/service-account.json
     EVENT_LOG_NAME: "binderhub-staging-events-text"
 
+  replicas: 1
+
   resources:
     requests:
       cpu: 0.1
@@ -121,6 +123,8 @@ prometheus:
     retention: 15d
 
 traefik:
+  deployment:
+    replicas: 1
   ports:
     websecure:
       forwardedHeaders:
@@ -178,6 +182,7 @@ gcsProxy:
 federationRedirect:
   host: staging.mybinder.org
   enabled: true
+  replicas: 1
   resources:
     requests:
       cpu: 10m
