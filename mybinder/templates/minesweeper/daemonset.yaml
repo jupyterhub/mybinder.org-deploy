@@ -16,6 +16,7 @@ spec:
         component: minesweeper
         release: {{ .Release.Name }}
         heritage: {{ .Release.Service }}
+        {{ .Values.valkey.fullnameOverride }}-client: "true"
       annotations:
         checksum/configmap: {{ include (print $.Template.BasePath "/minesweeper/configmap.yaml") . | sha256sum }}
 
@@ -77,6 +78,11 @@ spec:
               fieldPath: spec.nodeName
         - name: NAMESPACE
           value: {{ .Release.Namespace }}
+        - name: VALKEY_URL
+          valueFrom:
+            secretKeyRef:
+              name: {{ .Values.valkey.fullnameOverride }}-connection
+              value: default-url
       terminationGracePeriodSeconds: 0
       volumes:
       - name: src

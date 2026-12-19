@@ -260,6 +260,18 @@ binderhub:
     KubernetesCleaner:
       max_age: 3600
 
+  deployment:
+    labels:
+      valkey-abuse-counter-client: "true"
+
+  extraEnv:
+    VALKEY_URL:
+      name: VALKEY_URL
+      valueFrom:
+        secretKeyRef:
+          name: valkey-abuse-counter-connection
+          key: readonly-url
+
   extraConfig:
     # Send Events to StackDriver on Google Cloud
     # This doesn't need any extra permissions, since the GKE nodes have
@@ -537,6 +549,36 @@ binderhub:
             capabilities:
               add:
                 - NET_ADMIN
+
+valkeyAbuseCounterSecret:
+  # Keep these as alphanumeric to avoid needing to escape in connection strings
+  defaultPassword: see-secrets
+  redonlyPassword: see-secrets
+
+# https://github.com/valkey-io/valkey-helm/blob/valkey-1.0.0/valkey/README.md#configuration
+valkey:
+  enabled: true
+  fullnameOverride: valkey-abuse-counter
+  auth:
+    enabled: true
+    usersExistingSecret: valkey-abuse-counter-connection
+    aclUsers:
+      default:
+        permissions: "~* &* +@all"
+        passwordKey: default-password
+      readonly:
+        permissions: "~* -@all +@read +ping +info"
+        passwordKey: readonly-password
+  networkPolicy:
+    enabled: true
+    allowExternal: false
+    # Default: pods must be labelled `<fullname>-client: "true"`
+    # ingressNSMatchLabels:
+    # ingressNSPodMatchLabels:
+  persistence:
+    enabled: true
+    size: 1Gi
+  # resources:
 
 # values ref: https://github.com/traefik/traefik-helm-chart/blob/HEAD/traefik/VALUES.md
 traefikEnabled: true
