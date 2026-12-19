@@ -733,6 +733,7 @@ eventsArchiver:
 federationRedirect:
   enabled: false
   host: mybinder.org
+  replicas: 2
   resources:
     requests:
       cpu: 10m
