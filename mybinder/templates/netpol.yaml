@@ -57,7 +57,7 @@ spec:
             - 10.0.0.0/8
           {{- range $_name, $banList := .Values.binderhub.networkPolicy.egress.bannedIps }}
             {{- range $ipOrCidr := $banList }}
-              {{- if (contains $ipOrCidr "/") }}
+              {{- if (contains "/" $ipOrCidr) }}
             - {{ $ipOrCidr }}
               {{- else }}
             - {{ $ipOrCidr}}/32

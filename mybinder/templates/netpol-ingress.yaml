@@ -23,7 +23,7 @@ spec:
             except:
             # manual ip bans
             {{- range $ipOrCidr := .Values.binderhub.networkPolicy.ingress.bannedIps }}
-              {{- if (contains $ipOrCidr "/") }}
+              {{- if (contains "/" $ipOrCidr) }}
               - {{ $ipOrCidr }}
               {{- else }}
               - {{ $ipOrCidr }}/32
