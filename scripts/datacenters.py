@@ -12,9 +12,21 @@ Currently only collecting ipv4 addresses
 import ipaddress
 import os
 from html.parser import HTMLParser
+from pathlib import Path
 
 import requests
 import yaml
+
+REPO_DIR = Path(__file__).parent.parent.absolute()
+
+
+def get_allowed_ips():
+    with open(REPO_DIR / "mybinder" / "values.yaml") as f:
+        values = yaml.safe_load(f)
+    allowed_ips = values["traefik"]["ports"]["websecure"]["forwardedHeaders"][
+        "trustedIPs"
+    ]
+    return allowed_ips
 
 
 def cidrs_aws():
@@ -47,6 +59,25 @@ def cidrs_gcp():
         else:
             assert "ipv6Prefix" in record, f"Unexpected gcp record: {record}"
     return cidrs
+
+
+def exclude_ips_from_cidr(cidr: str, ips: list[str]) -> list[ipaddress.IPv4Network]:
+    """If CIDR includes any of IPs then split them to exclude those ips"""
+    networks = [ipaddress.IPv4Network(cidr)]
+    if not ips:
+        return networks
+
+    for ip in ips:
+        exclude = ipaddress.IPv4Network(ip)
+        blocked_networks = []
+        for net in networks:
+            if exclude.subnet_of(net):
+                blocked_networks.extend(net.address_exclude(exclude))
+            else:
+                blocked_networks.append(net)
+        networks = blocked_networks
+
+    return networks
 
 
 class MicrosoftDownloadParser(HTMLParser):
@@ -119,6 +150,8 @@ def generate_files():
     """
     config_common = os.path.join("config", "common")
     os.makedirs(config_common, exist_ok=True)
+    allowed_ips = get_allowed_ips()
+    print(f"Excluding [{len(allowed_ips)}] allowed IPs")
 
     for name, cfg in sorted(datacenters.items()):
         if name == "azure":
@@ -132,12 +165,17 @@ def generate_files():
         # filter to unique values
         raw_cidrs = get_cidrs()
         print(f"Collected {len(raw_cidrs)} CIDRs for {message}")
+
+        # Make sure these CIDRs don't block the federation redirector!
+        networks = []
+        for net in raw_cidrs:
+            networks.extend(exclude_ips_from_cidr(net, allowed_ips))
+
         # Collapse overlapping CIDRs.
         # Azure in particular is reduced by a factor of 20 from 32k to ~1800
         # because of how they organize the data.
         # This also happens to ensure better sorting than lexicographical
         # sorting of strings (i.e. 3.4.5.6 comes before 123.4.5.6)
-        networks = [ipaddress.ip_network(cidr) for cidr in raw_cidrs]
         cidrs = [str(net) for net in sorted(ipaddress.collapse_addresses(networks))]
 
         dest_file = os.path.join(config_common, f"datacenter-{name}.yaml")
