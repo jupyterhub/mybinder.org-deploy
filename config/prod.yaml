@@ -212,3 +212,6 @@ federationRedirect:
 
 podLogs:
   enabled: false
+
+squid:
+  enabled: false

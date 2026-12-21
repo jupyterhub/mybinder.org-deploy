@@ -1,0 +1,20 @@
+{{- if .Values.squid.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: squid
+  labels:
+    app: squid
+    heritage: {{ .Release.Service }}
+    release: {{ .Release.Name }}
+spec:
+  type: ClusterIP
+  ports:
+    - port: 3128
+      targetPort: squid
+      protocol: TCP
+      name: squid
+  selector:
+    app: squid
+    release: {{ .Release.Name }}
+{{- end }}

@@ -159,14 +159,18 @@ binderhub:
     enabled: true
     egress:
       tcpPorts:
-        - 80 # http
-        - 443 # https
+        # http/https are handled by squid: files/squid/allowlist.txt
         - 9418 # git
         - 873 # rsync
         - 1094 # xroot
         - 1095 # xroot
         - 16286 # Wolfram Engine on-demand licensing
         - 4001 # IPFS
+      imageBuilderTcpPorts:
+        # This is in addition to the above.
+        # TODO: replace this with squid proxy when building images
+        - 80 # http
+        - 443 # https
       cidr: 0.0.0.0/0
     ingress:
       bannedIps: []
@@ -495,6 +499,13 @@ binderhub:
       cloudMetadata:
         # we do this in our own network policy
         blockWithIptables: false
+      extraEnv:
+        http_proxy: http://squid:3128
+        HTTP_PROXY: http://squid:3128
+        https_proxy: http://squid:3128
+        HTTPS_PROXY: http://squid:3128
+        no_proxy: localhost,127.0.0.1,hub
+        NO_PROXY: localhost,127.0.0.1,hub
       networkPolicy:
         enabled: true
         egress: []
@@ -803,3 +814,9 @@ podLogs:
   image: jupyterhub/mybinder.org-rsyslog:set-by-chartpress
   # TODO: figure out what reasonable resources are
   resources: {}
+
+squid:
+  enabled: true
+  replicaCount: 1
+  # TODO: tag image
+  image: ghcr.io/manics/squid-proxy:main

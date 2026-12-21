@@ -10,15 +10,12 @@ metadata:
     release: {{ .Release.Name }}
 spec:
   podSelector:
-    # apply this to both places user code runs: dind and singleuser-server
+    # apply this to both places user code runs: image-builder and singleuser-server
     matchExpressions:
       - key: component
         operator: In
         values:
           - singleuser-server
-          # TODO: Remove dind after upgrade is complete
-          # https://github.com/jupyterhub/binderhub/pull/1543
-          - dind
           - image-builder
     matchLabels:
       release: {{ .Release.Name }}
@@ -39,11 +36,7 @@ spec:
       to:
         - ipBlock:
             cidr: 10.0.0.0/8
-        - ipBlock:
-            # AWS EKS defaults to running DNS on 172.20.0.10
-            cidr: 172.20.0.10/32
-    # allow access to the world,
-    # but not the cluster
+    # Non-proxied ports: allow access to the world but not the cluster
     - ports:
         {{ range $port := .Values.binderhub.networkPolicy.egress.tcpPorts }}
         - port: {{ $port }}
@@ -64,15 +57,63 @@ spec:
               {{- end }}
             {{- end }}
           {{- end }}
-    # allow https access to the ingress controller
-    # (needed to fetch public urls hosted on this cluster,
-    # e.g. analytics.mybinder.org)
+    # allow access to the squid proxy
     - ports:
-        - port: 443
+        - port: 3128
           protocol: TCP
       to:
         - podSelector:
             matchLabels:
-              app.kubernetes.io/name: traefik
+              app: squid
+              release: {{ .Release.Name }}
+
+---
+# Additional rules for image-builder since it's not yet using the squid proxy
+{{- if .Values.binderhub.networkPolicy.egress.imageBuilderTcpPorts }}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: binder-users-imagebuilder
+  labels:
+    app: binderhub
+    component: user-netpol
+    chart: {{ .Chart.Name }}-{{ .Chart.Version | replace "+" "_" }}
+    release: {{ .Release.Name }}
+spec:
+  podSelector:
+    matchExpressions:
+      - key: component
+        operator: In
+        values:
+          - image-builder
+    matchLabels:
+      release: {{ .Release.Name }}
+  policyTypes:
+    - Ingress
+    - Egress
+  # block ingress unless explicitly allowed by other policies
+  ingress: []
+  egress:
+    - ports:
+        {{ range $port := .Values.binderhub.networkPolicy.egress.imageBuilderTcpPorts }}
+        - port: {{ $port }}
+          protocol: TCP
+        {{ end }}
+      to:
+      - ipBlock:
+          cidr: {{ .Values.binderhub.networkPolicy.egress.cidr }}
+          except:
+            - 169.254.169.254/32
+            - 10.0.0.0/8
+          {{- range $_name, $banList := .Values.binderhub.networkPolicy.egress.bannedIps }}
+            {{- range $ipOrCidr := $banList }}
+              {{- if (contains "/" $ipOrCidr) }}
+            - {{ $ipOrCidr }}
+              {{- else }}
+            - {{ $ipOrCidr}}/32
+              {{- end }}
+            {{- end }}
+          {{- end }}
+{{- end }}
 
 {{- end }}
