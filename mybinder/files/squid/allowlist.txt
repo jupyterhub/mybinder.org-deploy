@@ -456,7 +456,6 @@
 110602490-svd.gateway.alpha.fal.ai
 110602490-whisper.gateway.alpha.fal.ai
 2018emnlp-sanskrit-splitter-server.dharma.cl
-203.252.231.26
 2ch.hk
 2factor.in
 3.basecampapi.com
@@ -594,7 +593,6 @@ analisi.transparenciacatalunya.cat
 analytics-collection.adobe.io
 analytics.adobe.io
 analytics.eu.amplitude.com
-and
 anderspink.com
 andmed.stat.ee
 andre-bell.de
@@ -2874,7 +2872,6 @@ authz.constantcontact.com
 authz.dinero.dk
 auto-evaluate-1.onrender.com
 automation.atlassian.com
-automl.cn-hangzhou.aliyuncs.com
 autoselling.eu
 avatar.roblox.com
 avc.inrim.it
@@ -3361,7 +3358,6 @@ dashboard.hologram.io
 dashboard.packpay.ir
 dashboard.scale.com
 dashboard.us.enableiot.com
-dashscope.aliyuncs.com
 data-api.binance.vision
 data-api.ecb.europa.eu
 data-api.nordpoolgroup.com
@@ -3612,9 +3608,6 @@ dogechain.info
 doi.crossref.org
 doi.org
 dolarapi.com
-domain_B24.bitrix24.com
-domain_B24.bitrix24.de
-domain_B24.bitrix24.ru
 domains-monitor.com
 doonx.org
 dorar.net
@@ -4075,7 +4068,6 @@ gtexportal.org
 gtg.steem.house
 gthc.org
 gtjourney.gatech.edu
-guest:guest@code.bycycle.org
 guidonciniverdi.it
 gustaebel.de
 guy.sikumuna.com
@@ -4313,7 +4305,6 @@ jaihoscan.com
 james.ahlstrom.name
 jamwt.com
 jason.diamond.name
-jbox.ultraemail.net:8000
 jcea.es
 jetlocal.co.uk
 jira.atlassian.com
@@ -4402,7 +4393,6 @@ languagetool.org
 lanshark.29a.ch
 lapi.transitchicago.com
 latenighthockey.de
-latenighthockey.de:443
 latestdevnotebooks.pa-dev.com
 latex.codecogs
 launchlibrary.net
@@ -4814,7 +4804,6 @@ open.neis.go.kr
 open.nhanh.vn
 open.spotify.com
 open.tensoropera.ai
-open.tiktokapis.com
 open.trovo.live
 open.welink.huaweicloud.com
 open.xpyun.net
@@ -4858,7 +4847,6 @@ openapi.tuyaus.com
 openapi.twse.com.tw
 openapi.youdao.com
 openapigits.gg.go.kr
-openapivts.
 openapivts.koreainvestment.com
 openastro.org
 openav.onrender.com
@@ -4929,7 +4917,6 @@ os.smartcommunitylab.it
 os4d.org
 osdemo.ir
 oshi.at
-oss-cn-chengdu.aliyuncs.com
 oss.schwarz.eu
 osteele.com
 osu.ppy.sh
@@ -5016,7 +5003,6 @@ people.via.ecp.fr
 peppy.flipturn.org
 perenual.com
 perfectsmm.com
-perpetualpyramid
 perpetualpyramid.com
 perso.wanadoo.fr
 personal.connectapi.garmin.com
@@ -5135,7 +5121,6 @@ prodapi.metweb.ie
 product.gelatoapis.com
 production-api-origin.tvnow.de
 production-sfo.browserless.io
-production.collegeschedule.ru:2096
 production.plaid.com
 production.shippingapis.com
 production.wompi.co
@@ -6073,7 +6058,6 @@ uk.api.just-eat.io
 uk.linkedin.com
 uk1.ukvehicledata.co.uk
 ultimate.com
-ultraemail.net:8000
 umitproject.org
 ummiume.mapresso.com
 unMineable.com
@@ -6258,7 +6242,6 @@ webtk.org
 webwareforpython.org
 weerlive.nl
 wefoundland.com
-westeurope.tts.speech.microsoft.com
 weworkremotely.com
 wex.nz
 whatson-api.parliament.uk
@@ -6302,7 +6285,6 @@ ws.geeklab.com.ar
 ws.homeaway.com
 ws.kite.trade
 ws.mapi.digitexfutures.com
-ws.okx.com:8443
 ws.pagseguro.uol.com.br
 ws.sandbox.pagseguro.uol.com.br
 ws.smartbill.ro
@@ -6311,7 +6293,6 @@ ws.synchroteam.com
 ws.tapi.digitexfutures.com
 wsaa.afip.gov.ar
 wsaahomo.afip.gov.ar
-wsaws.okx.com:8443
 wservice.viabicing.cat
 wsgiarea.pocoo.org
 wsrv.nl
@@ -6789,7 +6770,6 @@ zenquotes.io
 zephyrfalcon.org
 zernio.com
 zicbee.gnux.info
-zicbee.gnux.info:5000
 zignaly.com
 ziyang.ece.northwestern.edu
 zoom.us
