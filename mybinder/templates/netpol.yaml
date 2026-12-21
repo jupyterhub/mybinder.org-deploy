@@ -86,6 +86,7 @@ spec:
         operator: In
         values:
           - image-builder
+          - binderhub-build
     matchLabels:
       release: {{ .Release.Name }}
   policyTypes:
