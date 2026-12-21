@@ -1,0 +1,13 @@
+{{- if .Values.squid.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: squid-config
+  labels:
+    app: squid
+    heritage: {{ .Release.Service }}
+    release: {{ .Release.Name }}
+data:
+  allowlist.txt: |-
+    {{- .Files.Get "files/squid/allowlist.txt" | nindent 4 }}
+{{- end }}

@@ -1,0 +1,51 @@
+{{- if .Values.squid.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: squid
+  labels:
+    app: squid
+    heritage: {{ .Release.Service }}
+    release: {{ .Release.Name }}
+spec:
+  replicas: {{ .Values.squid.replicaCount }}
+  selector:
+    matchLabels:
+      app: squid
+      release: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        app: squid
+        release: {{ .Release.Name }}
+      annotations:
+        checksum/configmap: {{ include (print $.Template.BasePath "/squid/configmap.yaml") . | sha256sum }}
+    spec:
+      containers:
+        - name: squid
+          image: "{{ .Values.squid.image }}"
+          ports:
+            - name: squid
+              containerPort: 3128
+              protocol: TCP
+          livenessProbe:
+            tcpSocket:
+              port: squid
+          readinessProbe:
+            tcpSocket:
+              port: squid
+          {{- with .Values.squid.resources }}
+          resources:
+            {{- . | toYaml | nindent 12 }}
+          {{- end }}
+          volumeMounts:
+            - mountPath: /etc/squid/allowlist.txt
+              name: config
+              readOnly: true
+              subPath: allowlist.txt
+      volumes:
+        - name: config
+          configMap:
+            name: squid-config
+      automountServiceAccountToken: false
+{{- end }}

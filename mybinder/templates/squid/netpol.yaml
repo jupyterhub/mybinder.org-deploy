@@ -1,0 +1,63 @@
+{{- if (and .Values.squid.enabled .Values.binderhub.networkPolicy.enabled) }}apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: squid
+  labels:
+    app: squid
+    heritage: {{ .Release.Service }}
+    release: {{ .Release.Name }}
+spec:
+  podSelector:
+    matchLabels:
+      app: squid
+      release: {{ .Release.Name }}
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    # allow user pods to connect to squid
+    - ports:
+        - port: 3128
+          protocol: TCP
+      from:
+        - podSelector:
+            matchExpressions:
+              - key: component
+                operator: In
+                values:
+                  - singleuser-server
+                  - image-builder
+            matchLabels:
+              release: {{ .Release.Name }}
+  egress:
+    # allow DNS resolution in the cluster
+    - ports:
+        - port: 53
+          protocol: TCP
+        - port: 53
+          protocol: UDP
+      to:
+        - ipBlock:
+            cidr: 10.0.0.0/8
+    # allow http/https to the world, but not the cluster or banned IPs
+    - ports:
+        - port: 80
+          protocol: TCP
+        - port: 443
+          protocol: TCP
+      to:
+        - ipBlock:
+            cidr: {{ .Values.binderhub.networkPolicy.egress.cidr }}
+            except:
+              - 169.254.169.254/32
+              - 10.0.0.0/8
+            {{- range $_name, $banList := .Values.binderhub.networkPolicy.egress.bannedIps }}
+              {{- range $ipOrCidr := $banList }}
+                {{- if (contains "/" $ipOrCidr) }}
+              - {{ $ipOrCidr }}
+                {{- else }}
+              - {{ $ipOrCidr }}/32
+                {{- end }}
+              {{- end }}
+            {{- end }}
+{{- end }}
