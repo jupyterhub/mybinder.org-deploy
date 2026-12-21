@@ -57,7 +57,9 @@ packaging==26.4
     #   pytest
     #   pytest-rerunfailures
 pluggy==1.7.0
-    # via pytest
+    # via
+    #   pytest
+    #   pytest-xdist
 propcache==0.5.4
     # via
     #   aiohttp
@@ -78,7 +80,7 @@ pytest-rerunfailures==16.7
     # via -r requirements.in
 pytest-timeout==2.4.0
     # via -r requirements.in
-pytest-xdist==3.8.0
+pytest-xdist==3.9.0
     # via -r requirements.in
 python-dateutil==4.0.0
     # via kubernetes
