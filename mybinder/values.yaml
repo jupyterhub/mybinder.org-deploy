@@ -819,3 +819,8 @@ squid:
   enabled: true
   replicaCount: 1
   image: ghcr.io/manics/squid-proxy:0.0.1
+
+tetragon:
+  enabled: true
+  tetragon:
+    enableProcessCred: true
