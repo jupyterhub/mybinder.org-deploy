@@ -88,6 +88,9 @@ jobs:
 
       - name: "helm template --validate (mybinder chart)"
         run: |
+          # Remove the secret templates first, as we don't have them
+          # decrypted here and that will cause the step to fail
+          rm -rf mybinder/templates/secrets/
           helm template --validate mybinder ./mybinder \
               --values=config/${{ matrix.release }}.yaml \
               --values=config/test-secrets.yaml
