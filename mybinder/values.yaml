@@ -822,5 +822,10 @@ squid:
 
 tetragon:
   enabled: true
+  crds:
+    installMethod: "helm" # Since we're also putting in a policy via helm
   tetragon:
     enableProcessCred: true
+
+tetragonPolicies:
+  enabled: false
