@@ -86,7 +86,6 @@ spec:
         operator: In
         values:
           - image-builder
-          - binderhub-build
     matchLabels:
       release: {{ .Release.Name }}
   policyTypes:
@@ -115,6 +114,15 @@ spec:
               {{- end }}
             {{- end }}
           {{- end }}
+    # allow https access to the ingress controller
+    # (needed to fetch public urls hosted on this cluster)
+    - ports:
+        - port: 443
+          protocol: TCP
+      to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: traefik
 {{- end }}
 
 {{- end }}
