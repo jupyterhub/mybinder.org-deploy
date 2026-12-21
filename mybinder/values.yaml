@@ -818,5 +818,4 @@ podLogs:
 squid:
   enabled: true
   replicaCount: 1
-  # TODO: tag image
-  image: ghcr.io/manics/squid-proxy:main
+  image: ghcr.io/manics/squid-proxy:0.0.1
