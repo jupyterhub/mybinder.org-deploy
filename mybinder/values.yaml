@@ -828,4 +828,4 @@ tetragon:
     enableProcessCred: true
 
 tetragonPolicies:
-  enabled: false
+  enabled: true
