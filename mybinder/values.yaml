@@ -579,6 +579,11 @@ traefik:
           - 35.253.65.222
           - 35.222.32.14
           - 136.114.122.40
+          # Trust the cluster-internal pod that k3s makes for the `cluster-entrypoint`
+          # Service. This could be overly broad, and we're relying on NetworkPolicy
+          # enforcement to prevent other user pods from being able to send traffic
+          # to traefik directly and trust the IPs from there
+          - 10.42.0.0/24
       transport:
         respondingTimeouts:
           # Increase for websockets (default is 60s)
