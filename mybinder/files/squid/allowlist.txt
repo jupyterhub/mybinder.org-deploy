@@ -6782,3 +6782,5 @@ zukijourney.xyzbot.net
 ######################################################################
 # Other allowed domains
 .analytics.mybinder.org
+repo.maven.apache.org
+repo1.maven.org
