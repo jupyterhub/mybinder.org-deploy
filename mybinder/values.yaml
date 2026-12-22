@@ -1,5 +1,7 @@
 clusterEntrypoint:
-  enabled: true
+  # Disabling, since using it on k3s instances means we can't
+  # preserve incoming IPs easily.
+  enabled: false
   annotations: {}
   # specify target by name (known label combinations in template)
   # only ingress-nginx or traefik for now
@@ -579,11 +581,6 @@ traefik:
           - 35.253.65.222
           - 35.222.32.14
           - 136.114.122.40
-          # Trust the cluster-internal pod that k3s makes for the `cluster-entrypoint`
-          # Service. This could be overly broad, and we're relying on NetworkPolicy
-          # enforcement to prevent other user pods from being able to send traffic
-          # to traefik directly and trust the IPs from there
-          - 10.42.0.0/24
       transport:
         respondingTimeouts:
           # Increase for websockets (default is 60s)
@@ -620,8 +617,10 @@ traefik:
       cpu: 2
       memory: 4Gi
   service:
-    # use clusterEntrypoint instead
-    enabled: false
+    enabled: true
+    spec:
+      # Preserve incoming IPs
+      externalTrafficPolicy: Local
 
 redirector:
   enabled: false
