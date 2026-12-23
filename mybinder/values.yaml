@@ -822,7 +822,7 @@ podLogs:
 squid:
   enabled: true
   replicaCount: 1
-  image: ghcr.io/manics/squid-proxy:0.0.1
+  image: ghcr.io/manics/squid-proxy:0.0.2
 
 tetragon:
   enabled: true
